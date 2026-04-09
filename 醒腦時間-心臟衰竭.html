@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>醫學知識挑戰：心臟健康篇</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --card-bg: rgba(255, 255, 255, 0.14);
+            --card-border: rgba(255, 255, 255, 0.18);
+            --text-main: #ffffff;
+            --text-soft: rgba(255, 255, 255, 0.88);
+            --btn-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #102034, #1d3557, #284b63);
+            transition: background 0.5s ease;
+        }
+
+        body.theme-ischemia {
+            background:
+                linear-gradient(rgba(7, 32, 58, 0.72), rgba(7, 32, 58, 0.72)),
+                url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        body.theme-infarction {
+            background:
+                linear-gradient(rgba(90, 12, 22, 0.72), rgba(90, 12, 22, 0.72)),
+                url('https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        body.theme-ecg {
+            background:
+                linear-gradient(rgba(11, 36, 72, 0.72), rgba(11, 36, 72, 0.72)),
+                url('https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        body.theme-medicine {
+            background:
+                linear-gradient(rgba(18, 82, 53, 0.72), rgba(18, 82, 53, 0.72)),
+                url('https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        body.theme-thrombus {
+            background:
+                linear-gradient(rgba(66, 24, 92, 0.72), rgba(66, 24, 92, 0.72)),
+                url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        body.theme-artery {
+            background:
+                linear-gradient(rgba(15, 30, 68, 0.72), rgba(15, 30, 68, 0.72)),
+                url('https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 920px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+        }
+
+        .top-banner {
+            padding: 22px 24px 14px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-soft);
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        .content {
+            padding: 22px 24px 26px;
+        }
+
+        .status-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .small-info {
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.12);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .progress-wrap { margin-bottom: 20px; }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: var(--text-soft);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.14);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #77e3ff, #53b7ff, #7b8cff);
+            transition: width 0.35s ease;
+        }
+
+        .question-card {
+            padding: 22px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 20px;
+        }
+
+        #question-text {
+            margin: 0;
+            font-size: 1.42rem;
+            font-weight: 800;
+            line-height: 1.7;
+            color: #fff;
+            min-height: 96px;
+        }
+
+        #choices-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            position: relative;
+            border: none;
+            border-radius: 18px;
+            padding: 18px 18px 18px 54px;
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 700;
+            color: #16324a;
+            background: rgba(255,255,255,0.96);
+            box-shadow: var(--btn-shadow);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            min-height: 84px;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice-btn::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eaf4ff;
+            color: #295ea7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .choice-btn.correct {
+            background: #d7ffe3;
+            color: #0e4d29;
+            outline: 3px solid #34c46a;
+        }
+
+        .choice-btn.incorrect {
+            background: #ffe0e4;
+            color: #7d1323;
+            outline: 3px solid #ef5b6b;
+        }
+
+        .choice-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.96;
+        }
+
+        .feedback-panel {
+            display: none;
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 18px;
+        }
+
+        .feedback-panel.show { display: block; }
+
+        #feedback-message {
+            font-size: 1.1rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .answer-row {
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+            color: #fff;
+            line-height: 1.7;
+        }
+
+        #explanation-text {
+            font-size: 0.98rem;
+            color: rgba(255,255,255,0.95);
+            line-height: 1.8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .main-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            color: #fff;
+            transition: transform 0.18s ease, opacity 0.18s ease;
+            min-width: 148px;
+        }
+
+        .main-btn:hover { transform: translateY(-1px); }
+
+        #next-btn {
+            background: linear-gradient(90deg, #24b35a, #28c76f);
+            display: none;
+        }
+
+        #restart-btn {
+            background: linear-gradient(90deg, #2376ff, #3da2ff);
+            display: none;
+        }
+
+        #back-home-btn {
+            background: linear-gradient(90deg, #6c757d, #8a949d);
+            display: none;
+        }
+
+        #start-btn {
+            background: linear-gradient(90deg, #ff7b54, #ffb347);
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .intro-card, .result-card {
+            padding: 26px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+        }
+
+        .intro-title, .result-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            margin-bottom: 14px;
+        }
+
+        .intro-text, .result-text {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: var(--text-soft);
+            margin-bottom: 22px;
+        }
+
+        .badge-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .comment-big {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff4c7;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .status-row { grid-template-columns: 1fr; }
+            #choices-container { grid-template-columns: 1fr; }
+            #question-text {
+                min-height: auto;
+                font-size: 1.24rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            body { padding: 10px; }
+            .top-banner { padding: 18px 16px 12px; }
+            .content { padding: 16px; }
+            h1 { font-size: 1.55rem; }
+            .intro-title, .result-title { font-size: 1.4rem; }
+            .choice-btn {
+                padding: 16px 16px 16px 50px;
+                min-height: 78px;
+                font-size: 0.98rem;
+            }
+            .main-btn { width: 100%; }
+            .score-big { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body class="theme-ischemia">
+    <div id="game-container">
+        <div class="top-banner">
+            <h1>醫學知識挑戰：心臟健康篇</h1>
+            <div class="subtitle">四選一醫療闖關模式，答題後立即顯示解析，讓知識不只是猜對，而是真的記住。</div>
+        </div>
+
+        <div class="content">
+            <section id="start-screen" class="screen active">
+                <div class="intro-card">
+                    <div class="intro-title">🫀 準備開始心臟醫學挑戰</div>
+                    <div class="intro-text">
+                        共有 10 題，採四選一作答。<br>
+                        每題作答後都會顯示正確答案與重點解析，最後還會依你的表現給出評語。
+                    </div>
+                    <div class="badge-row">
+                        <div class="badge">四選一</div>
+                        <div class="badge">即時解析</div>
+                        <div class="badge">隨機選項</div>
+                        <div class="badge">手機友善</div>
+                    </div>
+                    <button id="start-btn" class="main-btn">開始闖關</button>
+                </div>
+            </section>
+
+            <section id="quiz-screen" class="screen">
+                <div class="status-row">
+                    <div id="question-category" class="pill">題型分類</div>
+                    <div id="question-count" class="small-info">第 1 題 / 10</div>
+                    <div id="score-display" class="small-info">得分：0 / 10</div>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-label">
+                        <span>闖關進度</span>
+                        <span id="progress-text">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <p id="question-text">題目載入中...</p>
+                </div>
+
+                <div id="choices-container"></div>
+
+                <div id="feedback-panel" class="feedback-panel">
+                    <div id="feedback-message"></div>
+                    <div class="answer-row"><strong>正確答案：</strong><span id="correct-answer-text"></span></div>
+                    <div id="explanation-text"></div>
+                </div>
+
+                <div class="actions">
+                    <button id="next-btn" class="main-btn">下一題</button>
+                </div>
+            </section>
+
+            <section id="result-screen" class="screen">
+                <div class="result-card">
+                    <div class="result-title">🎓 闖關完成</div>
+                    <div id="final-score" class="score-big">0 / 10</div>
+                    <div id="result-comment" class="comment-big">表現評語</div>
+                    <div id="result-text" class="result-text"></div>
+                    <div class="actions">
+                        <button id="restart-btn" class="main-btn">重新挑戰</button>
+                        <button id="back-home-btn" class="main-btn">回到遊戲首頁</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 這兩個網址目前是 ScreenApp 頁面，不是直連音檔，所以先保留空值 -->
+    <!-- 拿到真正 mp3 / wav 直連網址後，把下面 src 改掉即可 -->
+    <audio id="sound-correct" preload="auto" src="https://devoted-black-fzn1jrfqnd.edgeone.app/correct.mp3"></audio>
+    <audio id="sound-incorrect" preload="auto" src="https://screeching-amber-9tybzicuc4.edgeone.app/incorrect.mp3"></audio>
+
+    <script>
+        const quizData = [
+            {
+                questionText: "1. 心肌暫時缺血，休息後通常可改善，最符合下列哪一項？",
+                correctAnswer: "心絞痛",
+                category: "心肌缺血 / 心絞痛",
+                theme: "theme-ischemia",
+                explanation: "心絞痛通常是心肌暫時性缺血造成的胸痛，常在活動後出現，休息或使用硝化甘油後可緩解，代表心肌尚未發生不可逆壞死。",
+                choices: ["心絞痛", "心肌梗塞", "病理性Q波", "左前降支 (LAD)"]
+            },
+            {
+                questionText: "2. 心肌已經壞死，休息後通常也無法緩解，最符合下列哪一項？",
+                correctAnswer: "心肌梗塞",
+                category: "心肌梗塞",
+                theme: "theme-infarction",
+                explanation: "心肌梗塞代表冠狀動脈阻塞導致心肌壞死，屬於不可逆傷害。症狀通常較劇烈且持續，即使休息也不一定能改善。",
+                choices: ["心絞痛", "β阻斷劑", "心肌梗塞", "Aspirin"]
+            },
+            {
+                questionText: "3. 心肌缺血時，最早可能出現的心電圖變化為何？",
+                correctAnswer: "T波倒置",
+                category: "心電圖變化",
+                theme: "theme-ecg",
+                explanation: "心肌缺血常先影響心肌再極化，因此可先看到 T 波改變，例如 T 波倒置。若傷害更嚴重，才可能進一步出現 ST 段變化或病理性 Q 波。",
+                choices: ["ST段上升", "T波倒置", "病理性Q波", "Troponin I上升"]
+            },
+            {
+                questionText: "4. 心肌嚴重受傷時，典型的心電圖表現為何？",
+                correctAnswer: "ST段上升",
+                category: "心電圖變化",
+                theme: "theme-ecg",
+                explanation: "ST 段上升常見於急性心肌受傷，尤其在急性 ST 上升型心肌梗塞中很典型，是臨床上非常重要的警訊。",
+                choices: ["T波倒置", "Aspirin", "ST段上升", "左前降支 (LAD)"]
+            },
+            {
+                questionText: "5. 心肌壞死時，常見的心電圖特徵為何？",
+                correctAnswer: "病理性Q波",
+                category: "心肌壞死",
+                theme: "theme-infarction",
+                explanation: "病理性 Q 波常代表較深層、較明顯的心肌壞死，屬於較晚期或已形成壞死後的重要心電圖線索。",
+                choices: ["Nitroglycerin (NTG)", "病理性Q波", "T波倒置", "β阻斷劑"]
+            },
+            {
+                questionText: "6. 最具專一性、可協助診斷心肌梗塞的指標為何？",
+                correctAnswer: "Troponin I",
+                category: "檢驗指標",
+                theme: "theme-infarction",
+                explanation: "Troponin I 是診斷心肌梗塞非常重要的生物標記，對心肌損傷具有高度專一性，臨床上常作為關鍵檢驗依據。",
+                choices: ["Troponin I", "Aspirin", "左前降支 (LAD)", "心絞痛"]
+            },
+            {
+                questionText: "7. 心絞痛急性發作時，首選藥物通常為何？",
+                correctAnswer: "Nitroglycerin (NTG)",
+                category: "藥物治療",
+                theme: "theme-medicine",
+                explanation: "硝化甘油可擴張血管、降低心肌耗氧量，常用於緩解急性心絞痛發作，是典型的第一線緩解藥物。",
+                choices: ["β阻斷劑", "Aspirin", "Nitroglycerin (NTG)", "Troponin I"]
+            },
+            {
+                questionText: "8. 哪一種藥物可降低心肌需氧量，並有助於減慢心跳？",
+                correctAnswer: "β阻斷劑",
+                category: "藥物治療",
+                theme: "theme-medicine",
+                explanation: "β阻斷劑可降低心跳速率與心肌收縮力，因此能降低心肌耗氧量，對心絞痛與部分心血管疾病控制很有幫助。",
+                choices: ["病理性Q波", "β阻斷劑", "Nitroglycerin (NTG)", "左前降支 (LAD)"]
+            },
+            {
+                questionText: "9. 哪一項藥物可抑制血小板凝集，以預防血栓形成？",
+                correctAnswer: "Aspirin",
+                category: "抗血栓治療",
+                theme: "theme-thrombus",
+                explanation: "Aspirin 具有抑制血小板聚集的作用，可降低血栓形成機率，因此常用於急性冠心症與心血管疾病預防。",
+                choices: ["Troponin I", "Aspirin", "心肌梗塞", "T波倒置"]
+            },
+            {
+                questionText: "10. 心肌梗塞中，最常發生阻塞的冠狀動脈是哪一支？",
+                correctAnswer: "左前降支 (LAD)",
+                category: "冠狀動脈",
+                theme: "theme-artery",
+                explanation: "左前降支供應心臟重要前壁區域，臨床上是最常見發生阻塞的冠狀動脈之一，因此在心肌梗塞中非常重要。",
+                choices: ["左前降支 (LAD)", "β阻斷劑", "病理性Q波", "心絞痛"]
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+
+        const startBtn = document.getElementById("start-btn");
+        const questionCategoryElem = document.getElementById("question-category");
+        const questionCountElem = document.getElementById("question-count");
+        const scoreDisplayElem = document.getElementById("score-display");
+        const questionTextElem = document.getElementById("question-text");
+        const choicesContainerElem = document.getElementById("choices-container");
+        const feedbackPanel = document.getElementById("feedback-panel");
+        const feedbackMsgElem = document.getElementById("feedback-message");
+        const correctAnswerTextElem = document.getElementById("correct-answer-text");
+        const explanationTextElem = document.getElementById("explanation-text");
+        const nextBtn = document.getElementById("next-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const backHomeBtn = document.getElementById("back-home-btn");
+        const progressFill = document.getElementById("progress-fill");
+        const progressText = document.getElementById("progress-text");
+        const finalScore = document.getElementById("final-score");
+        const resultComment = document.getElementById("result-comment");
+        const resultText = document.getElementById("result-text");
+
+        function playSound(id) {
+            const sound = document.getElementById(id);
+            if (!sound || !sound.src) return;
+
+            sound.pause();
+            sound.currentTime = 0;
+
+            const playPromise = sound.play();
+            if (playPromise !== undefined) {
+                playPromise.catch((e) => {
+                    console.log("音效播放失敗：", id, e);
+                });
+            }
+        }
+
+        function shuffleArray(array) {
+            const cloned = [...array];
+            for (let i = cloned.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+            }
+            return cloned;
+        }
+
+        function prepareQuestions() {
+            questions = quizData.map(q => ({
+                ...q,
+                choices: shuffleArray(q.choices)
+            }));
+        }
+
+        function switchScreen(screenName) {
+            startScreen.classList.remove("active");
+            quizScreen.classList.remove("active");
+            resultScreen.classList.remove("active");
+
+            if (screenName === "start") startScreen.classList.add("active");
+            if (screenName === "quiz") quizScreen.classList.add("active");
+            if (screenName === "result") resultScreen.classList.add("active");
+        }
+
+        function applyTheme(themeName) {
+            document.body.className = themeName;
+        }
+
+        function updateScore() {
+            scoreDisplayElem.innerText = `得分：${score} / ${questions.length}`;
+        }
+
+        function updateProgress() {
+            const percent = Math.round((currentQuestionIndex / questions.length) * 100);
+            progressFill.style.width = `${percent}%`;
+            progressText.innerText = `${percent}%`;
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            feedbackPanel.classList.remove("show");
+            nextBtn.style.display = "none";
+            choicesContainerElem.innerHTML = "";
+
+            const currentData = questions[currentQuestionIndex];
+            questionCategoryElem.innerText = currentData.category;
+            questionCountElem.innerText = `第 ${currentQuestionIndex + 1} 題 / ${questions.length}`;
+            questionTextElem.innerText = currentData.questionText;
+            applyTheme(currentData.theme);
+            updateScore();
+            updateProgress();
+
+            const labels = ["A", "B", "C", "D"];
+
+            currentData.choices.forEach((choice, index) => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.innerText = choice;
+                btn.dataset.choice = choice;
+                btn.dataset.label = labels[index];
+                btn.onclick = () => checkAnswer(choice, btn);
+                choicesContainerElem.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedAnswer, clickedBtn) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const currentData = questions[currentQuestionIndex];
+            const correctAnswer = currentData.correctAnswer;
+            const allBtns = document.querySelectorAll(".choice-btn");
+
+            allBtns.forEach(btn => btn.disabled = true);
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                clickedBtn.classList.add("correct");
+                feedbackMsgElem.innerText = "答對了！診斷節奏很穩。";
+                feedbackMsgElem.style.color = "#cffff1";
+                playSound("sound-correct");
+            } else {
+                clickedBtn.classList.add("incorrect");
+                feedbackMsgElem.innerText = "答錯了，先別灰心，解析來救場。";
+                feedbackMsgElem.style.color = "#ffdbe0";
+                playSound("sound-incorrect");
+
+                allBtns.forEach(btn => {
+                    if (btn.dataset.choice === correctAnswer) {
+                        btn.classList.add("correct");
+                    }
+                });
+            }
+
+            correctAnswerTextElem.innerText = correctAnswer;
+            explanationTextElem.innerText = currentData.explanation;
+            feedbackPanel.classList.add("show");
+            updateScore();
+
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.innerText = "下一題";
+            } else {
+                nextBtn.innerText = "查看結果";
+            }
+            nextBtn.style.display = "inline-block";
+        }
+
+        function getResultComment(score, total) {
+            const ratio = score / total;
+
+            if (ratio === 1) {
+                return {
+                    title: "🏆 心臟醫學滿分王",
+                    text: "你對心絞痛、心肌梗塞、ECG 與藥物治療的掌握非常完整，整體表現近乎教科書等級。"
+                };
+            } else if (ratio >= 0.8) {
+                return {
+                    title: "✨ 臨床判讀高手",
+                    text: "你已經掌握大部分核心概念，對題目脈絡很有感。只要再補幾個細節，就能非常穩。"
+                };
+            } else if (ratio >= 0.6) {
+                return {
+                    title: "📚 進步中的心電圖冒險家",
+                    text: "基礎概念已有輪廓，部分觀念也抓得不錯。建議再複習 ECG 變化與藥物機轉，會更完整。"
+                };
+            } else {
+                return {
+                    title: "🩺 再闖一次就更強",
+                    text: "這次像是在醫療迷宮裡繞了幾圈，但沒關係。把每題解析再看一次，下次會進步很快。"
+                };
+            }
+        }
+
+        function showResult() {
+            switchScreen("result");
+            applyTheme("theme-artery");
+            finalScore.innerText = `${score} / ${questions.length}`;
+
+            const result = getResultComment(score, questions.length);
+            resultComment.innerText = result.title;
+            resultText.innerText = result.text;
+
+            restartBtn.style.display = "inline-block";
+            backHomeBtn.style.display = "inline-block";
+        }
+
+        function resetToHome() {
+            score = 0;
+            currentQuestionIndex = 0;
+            questions = [];
+            hasAnswered = false;
+            restartBtn.style.display = "none";
+            backHomeBtn.style.display = "none";
+            switchScreen("start");
+            applyTheme("theme-ischemia");
+        }
+
+        function startGame() {
+            prepareQuestions();
+            currentQuestionIndex = 0;
+            score = 0;
+            nextBtn.innerText = "下一題";
+            restartBtn.style.display = "none";
+            backHomeBtn.style.display = "none";
+            switchScreen("quiz");
+            loadQuestion();
+        }
+
+        nextBtn.addEventListener("click", () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        startBtn.addEventListener("click", startGame);
+        restartBtn.addEventListener("click", startGame);
+        backHomeBtn.addEventListener("click", resetToHome);
+
+        window.addEventListener("load", () => {
+            switchScreen("start");
+            applyTheme("theme-ischemia");
+        });
+    </script>
+</body>
+</html>
